@@ -27,14 +27,7 @@ DEBUG = True
 
 ALLOWED_HOSTS = ['*']
 
-CSRF_TRUSTED_ORIGINS = [
-    'http://192.168.146.130',
-    'https://192.168.146.130',
-    'http://localhost',
-    'https://localhost',
-    'http://web',         
-    'https://web',
-]
+CSRF_TRUSTED_ORIGINS = ['http://localhost', 'https://localhost', 'http://web', 'https://web']
 
 # Application definition
 
