@@ -1,8 +1,6 @@
-localhost:443 {
-    tls internal
-    reverse_proxy web:8000
-}
-
-:80 {
+:443 {
+    tls internal {
+        on_demand
+    }
     reverse_proxy web:8000
 }

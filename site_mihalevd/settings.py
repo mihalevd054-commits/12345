@@ -27,7 +27,6 @@ DEBUG = True
 
 ALLOWED_HOSTS = ['*']
 
-CSRF_TRUSTED_ORIGINS = ['http://localhost', 'https://localhost', 'http://web', 'https://web']
 
 # Application definition
 
@@ -126,3 +125,4 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 MEDIA_URL = '/media/'
 MEDIA_ROOT = BASE_DIR / 'site_mihalevd' / 'media'
 LOGIN_REDIRECT_URL = '/'
+CSRF_TRUSTED_ORIGINS = ['*']
