@@ -1,42 +1,5 @@
 asgiref==3.11.1
-Django==6.0.3
+Django==5.1.7
+gunicorn==21.2.0
 pillow==12.2.0
 sqlparse==0.5.5
-Dockerfile
-FROM python:3.11
-WORKDIR /app
-COPY requirements.txt .
-RUN pip install -r requirements.txt
-COPY . .
-CMD ["gunicorn"
-,
-"site_project.wsgi:application"
-,
-"--bind"
-,
-"0.0.0.0:8000"]
-docker-compose.yml
-version: '3'
-services:
-web:
-build: .
-container_name: django_app
-volumes:
-- .:/app
-expose:
-- "8000"
-caddy:
-image: caddy:latest
-container_name: caddy_server
-ports:
-- "80:80"
-- "443:443"
-volumes:
-- ./Caddyfile:/etc/caddy/Caddyfile
-depends_on:
-- web
-Caddyfile
-:443 {
-tls internal
-reverse_proxy web:8000
-}

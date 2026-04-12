@@ -1,0 +1,19 @@
+{% extends 'shop/base.html' %}
+
+{% block title %}Издатели{% endblock %}
+
+{% block content %}
+    <h1>Издатели настольных игр</h1>
+    <div class="card-grid">
+        {% for pub in publishers %}
+            <div class="card">
+                <div class="card-content">
+                    <h3>{{ pub.name }}</h3>
+                    <p>Страна: {{ pub.country|default:"не указана" }}</p>
+                    <p>Год основания: {{ pub.founded_year|default:"—" }}</p>
+                    <a href="{% url 'publisher_games' pub.id %}" class="btn">Игры издателя</a>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% endblock %}

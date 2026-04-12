@@ -1,0 +1,22 @@
+{% extends 'shop/base.html' %}
+
+{% block title %}{{ game.name }}{% endblock %}
+
+{% block content %}
+    <div class="game-detail">
+        <h1>{{ game.name }}</h1>
+        {% if game.image %}
+            <img src="{{ game.image.url }}" alt="{{ game.name }}" style="max-width: 400px; border-radius: 12px;">
+        {% endif %}
+        <p><strong>Категория:</strong> {{ game.category.name }}</p>
+        <p><strong>Издатель:</strong> {{ game.publisher.name }}</p>
+        <p><strong>Цена:</strong> {{ game.price }} ₽</p>
+        <p><strong>На складе:</strong> {{ game.stock }} шт.</p>
+        <p><strong>Описание:</strong> {{ game.description|linebreaks }}</p>
+        <p><small>Добавлено: {{ game.created_at|date:"d.m.Y" }}</small></p>
+        <a href="{% url 'home' %}" class="btn">← Назад к играм</a>
+        {% if user.is_staff %}
+            <a href="{% url 'game_update' game.slug %}" class="btn btn-secondary">Редактировать</a>
+        {% endif %}
+    </div>
+{% endblock %}

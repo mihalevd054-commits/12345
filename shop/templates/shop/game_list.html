@@ -1,0 +1,46 @@
+{% extends 'shop/base.html' %}
+
+{% block title %}
+    {% if current_category %}Игры категории {{ current_category.name }}{% else %}Все игры{% endif %}
+{% endblock %}
+
+{% block content %}
+    <h1>{% if current_category %}{{ current_category.name }}{% else %}Все настольные игры{% endif %}</h1>
+    
+    <div class="card-grid">
+        {% for game in games %}
+            <div class="card">
+                {% if game.image %}
+                    <img src="{{ game.image.url }}" alt="{{ game.name }}">
+                {% else %}
+                    <img src="https://via.placeholder.com/300x200?text=No+Image" alt="нет фото">
+                {% endif %}
+                <div class="card-content">
+                    <h3>{{ game.name }}</h3>
+                    <p class="price">{{ game.price }} ₽</p>
+                    <p>{{ game.category.name }} | {{ game.publisher.name }}</p>
+                    <a href="{% url 'game_detail' game.slug %}" class="btn">Подробнее</a>
+                    {% if user.is_staff %}
+                        <a href="{% url 'game_update' game.slug %}" class="btn btn-secondary" style="margin-top: 0.5rem;">✏️ Редактировать</a>
+                    {% endif %}
+                </div>
+            </div>
+        {% empty %}
+            <p>Игр пока нет.</p>
+        {% endfor %}
+    </div>
+
+    {% if is_paginated %}
+        <div class="pagination">
+            {% if page_obj.has_previous %}
+                <a href="?page=1">&laquo; Первая</a>
+                <a href="?page={{ page_obj.previous_page_number }}">Назад</a>
+            {% endif %}
+            <span>Страница {{ page_obj.number }} из {{ page_obj.paginator.num_pages }}</span>
+            {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}">Вперёд</a>
+                <a href="?page={{ page_obj.paginator.num_pages }}">Последняя &raquo;</a>
+            {% endif %}
+        </div>
+    {% endif %}
+{% endblock %}

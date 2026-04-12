@@ -1,0 +1,23 @@
+{% extends 'shop/base.html' %}
+
+{% block title %}Игры издательства {{ publisher.name }}{% endblock %}
+
+{% block content %}
+    <h1>Игры издательства {{ publisher.name }}</h1>
+    <div class="card-grid">
+        {% for game in games %}
+            <div class="card">
+                {% if game.image %}
+                    <img src="{{ game.image.url }}" alt="{{ game.name }}">
+                {% endif %}
+                <div class="card-content">
+                    <h3>{{ game.name }}</h3>
+                    <p class="price">{{ game.price }} ₽</p>
+                    <a href="{% url 'game_detail' game.slug %}" class="btn">Подробнее</a>
+                </div>
+            </div>
+        {% empty %}
+            <p>У этого издателя пока нет игр.</p>
+        {% endfor %}
+    </div>
+{% endblock %}
