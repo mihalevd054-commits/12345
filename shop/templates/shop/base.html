@@ -126,6 +126,124 @@
             margin-top: 3rem;
             color: #6c757d;
         }
+        .search-container {
+            margin: 20px 0;
+        }
+        .search-form {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        .search-input {
+            flex: 1;
+            padding: 10px 15px;
+            border: 1px solid #ccc;
+            border-radius: 30px;
+            font-size: 1rem;
+        }
+        .search-btn {
+            background: #2c5f2d;
+        }
+        .hero {
+            background: linear-gradient(135deg, #1e3a1e 0%, #2c5f2d 50%, #1e3a1e 100%);
+            background-size: 200% 200%;
+            animation: gradientShift 6s ease infinite;
+            border-radius: 30px;
+            padding: 3rem 2rem;
+            margin: 1rem 0 2rem;
+            text-align: center;
+            color: white;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+            position: relative;
+            z-index: 1;
+            overflow: hidden;
+        }
+/* Анимация движения градиента */
+        @keyframes gradientShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+/* Декоративные круги поверх фона */
+        .hero::before,
+        .hero::after {
+            content: '';
+            position: absolute;
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.1);
+            z-index: -1;
+        }
+        .hero::before {
+            top: -50px;
+            left: -50px;
+        }
+        .hero::after {
+            bottom: -50px;
+            right: -50px;
+        }
+        .hero .hero-content {
+            position: relative;
+            z-index: 2;
+        }
+        .hero-content h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+        .hero-content p {
+            font-size: 1.2rem;
+            margin-bottom: 1.5rem;
+            opacity: 0.95;
+        }
+        .hero-btn {
+            background: #ffc107;
+            color: #2c3e50;
+            padding: 0.75rem 2rem;
+            font-weight: bold;
+            transition: transform 0.2s;
+        }
+        .hero-btn:hover {
+            background: #ffcd38;
+            transform: scale(1.02);
+        }
+        .card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 25px -12px rgba(0,0,0,0.2);
+        }
+        .card img {
+            transition: transform 0.5s ease;
+        }
+        .card:hover img {
+            transform: scale(1.03);
+        }
+        .card-content .btn {
+            background: #2c5f2d;
+            transition: background 0.2s;
+        }
+        .card-content .btn:hover {
+            background: #1e3a1e;
+        }
+        h2 {
+            font-size: 1.8rem;
+            margin: 1.5rem 0 1rem;
+            border-left: 5px solid #2c5f2d;
+            padding-left: 1rem;
+        }
+
+        @media (max-width: 768px) {
+            .hero {
+                padding: 2rem 1rem;
+            }
+            .hero-content h1 {
+                font-size: 1.8rem;
+            }
+        }
     </style>
 </head>
 <body>
@@ -137,6 +255,9 @@
                     <a href="{% url 'home' %}">Главная</a>
                     <a href="{% url 'category_list' %}">Категории</a>
                     <a href="{% url 'publisher_list' %}">Издатели</a>
+                    {% if user.is_authenticated %}
+                        <a href="{% url 'cart_detail' %}">Корзина</a>
+                    {% endif %}
                     {% if user.is_staff %}
                         <a href="{% url 'game_create' %}">+ Добавить игру</a>
                     {% endif %}

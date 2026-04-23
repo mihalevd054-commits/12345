@@ -5,8 +5,33 @@
 {% endblock %}
 
 {% block content %}
+    <!-- Приветственный баннер (только на главной странице) -->
+    {% if not current_category %}
+    <div class="hero">
+        <div class="hero-content">
+            <h1>Добро пожаловать в Игротеку!</h1>
+            <p>Лучшие настольные игры для компании и семейного вечера</p>
+            <a href="#games" class="btn hero-btn">Смотреть игры</a>
+        </div>
+    </div>
+    {% endif %}
+
     <h1>{% if current_category %}{{ current_category.name }}{% else %}Все настольные игры{% endif %}</h1>
-    
+
+    <!-- Форма поиска -->
+    <div class="search-container" id="games">
+        <form method="get" action="." class="search-form">
+            <input type="text" name="q" value="{{ search_query }}" placeholder="Поиск игр по названию..." class="search-input">
+            {% if current_category %}
+                <input type="hidden" name="category_slug" value="{{ current_category.slug }}">
+            {% endif %}
+            <button type="submit" class="btn search-btn">🔍 Найти</button>
+            {% if search_query %}
+                <a href="{% url 'home' %}" class="btn btn-secondary">Сбросить</a>
+            {% endif %}
+        </form>
+    </div>
+
     <div class="card-grid">
         {% for game in games %}
             <div class="card">
@@ -31,16 +56,30 @@
     </div>
 
     {% if is_paginated %}
-        <div class="pagination">
-            {% if page_obj.has_previous %}
-                <a href="?page=1">&laquo; Первая</a>
-                <a href="?page={{ page_obj.previous_page_number }}">Назад</a>
+    <div class="pagination">
+        {% if page_obj.has_previous %}
+            <a href="?page=1{% if current_category %}&category_slug={{ current_category.slug }}{% endif %}{% if search_query %}&q={{ search_query }}{% endif %}" class="page-link">&laquo; Первая</a>
+            <a href="?page={{ page_obj.previous_page_number }}{% if current_category %}&category_slug={{ current_category.slug }}{% endif %}{% if search_query %}&q={{ search_query }}{% endif %}" class="page-link">Назад</a>
+        {% else %}
+            <span class="page-link disabled">&laquo; Первая</span>
+            <span class="page-link disabled">Назад</span>
+        {% endif %}
+
+        {% for num in page_obj.paginator.page_range %}
+            {% if page_obj.number == num %}
+                <span class="page-link active">{{ num }}</span>
+            {% elif num > page_obj.number|add:'-3' and num < page_obj.number|add:'3' %}
+                <a href="?page={{ num }}{% if current_category %}&category_slug={{ current_category.slug }}{% endif %}{% if search_query %}&q={{ search_query }}{% endif %}" class="page-link">{{ num }}</a>
             {% endif %}
-            <span>Страница {{ page_obj.number }} из {{ page_obj.paginator.num_pages }}</span>
-            {% if page_obj.has_next %}
-                <a href="?page={{ page_obj.next_page_number }}">Вперёд</a>
-                <a href="?page={{ page_obj.paginator.num_pages }}">Последняя &raquo;</a>
-            {% endif %}
-        </div>
+        {% endfor %}
+
+        {% if page_obj.has_next %}
+            <a href="?page={{ page_obj.next_page_number }}{% if current_category %}&category_slug={{ current_category.slug }}{% endif %}{% if search_query %}&q={{ search_query }}{% endif %}" class="page-link">Вперёд</a>
+            <a href="?page={{ page_obj.paginator.num_pages }}{% if current_category %}&category_slug={{ current_category.slug }}{% endif %}{% if search_query %}&q={{ search_query }}{% endif %}" class="page-link">Последняя &raquo;</a>
+        {% else %}
+            <span class="page-link disabled">Вперёд</span>
+            <span class="page-link disabled">Последняя &raquo;</span>
+        {% endif %}
+    </div>
     {% endif %}
 {% endblock %}

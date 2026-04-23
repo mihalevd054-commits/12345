@@ -2,10 +2,15 @@ from django.shortcuts import render, get_object_or_404, redirect
 from django.urls import reverse_lazy
 from django.views.generic import ListView, DetailView, CreateView, UpdateView
 from django.contrib.auth.mixins import LoginRequiredMixin, UserPassesTestMixin
-from .models import Game, Category, Publisher
+from .models import Game, Category, Publisher, Cart, CartItem
 from django.contrib.auth import login
 from .forms import CustomUserCreationForm
-# Вспомогательный миксин — только для администратора (можно заменить на проверку staff)
+from django.views.decorators.csrf import csrf_exempt
+from django.contrib.auth.decorators import login_required
+from django.contrib.auth import logout
+from django.contrib.auth.views import LoginView
+from django.utils.decorators import method_decorator
+# Вспомогательный миксин — только для администратора
 class AdminRequiredMixin(UserPassesTestMixin):
     def test_func(self):
         return self.request.user.is_authenticated and self.request.user.is_staff
@@ -21,10 +26,15 @@ class GameListView(ListView):
 
     def get_queryset(self):
         qs = super().get_queryset().select_related('category', 'publisher')
+    # Фильтр по категории (если есть)
         cat_slug = self.kwargs.get('category_slug')
         if cat_slug:
             category = get_object_or_404(Category, slug=cat_slug)
             qs = qs.filter(category=category)
+    # Поиск по названию
+        query = self.request.GET.get('q')
+        if query:
+            qs = qs.filter(name__icontains=query)
         return qs
 
     def get_context_data(self, **kwargs):
@@ -32,6 +42,7 @@ class GameListView(ListView):
         context['categories'] = Category.objects.all()
         if 'category_slug' in self.kwargs:
             context['current_category'] = get_object_or_404(Category, slug=self.kwargs['category_slug'])
+        context['search_query'] = self.request.GET.get('q', '')
         return context
 
 # ---- Детальная страница игры ----
@@ -66,9 +77,6 @@ class CategoryListView(ListView):
     template_name = 'shop/category_list.html'
     context_object_name = 'categories'
 
-# ---- Список игр по категории (используем тот же GameListView) ----
-# маршрут будет /category/<slug:category_slug>/
-
 # ---- Список издателей ----
 class PublisherListView(ListView):
     model = Publisher
@@ -90,7 +98,9 @@ class PublisherGamesView(ListView):
         context = super().get_context_data(**kwargs)
         context['publisher'] = self.publisher
         return context
-    
+
+# ---- Регистрация (с отключением CSRF) ----
+@csrf_exempt
 def register(request):
     if request.method == 'POST':
         form = CustomUserCreationForm(request.POST)
@@ -101,3 +111,49 @@ def register(request):
     else:
         form = CustomUserCreationForm()
     return render(request, 'registration/register.html', {'form': form})
+
+# ---- Корзина (с отключением CSRF для POST-запросов) ----
+@login_required
+@csrf_exempt
+def add_to_cart(request, slug):
+    game = get_object_or_404(Game, slug=slug)
+    cart, created = Cart.objects.get_or_create(user=request.user)
+    cart_item, created = CartItem.objects.get_or_create(cart=cart, game=game)
+    if not created:
+        cart_item.quantity += 1
+        cart_item.save()
+    return redirect('cart_detail')
+
+@login_required
+def cart_detail(request):
+    cart, created = Cart.objects.get_or_create(user=request.user)
+    return render(request, 'shop/cart_detail.html', {'cart': cart})
+
+@login_required
+@csrf_exempt
+def remove_from_cart(request, item_id):
+    cart_item = get_object_or_404(CartItem, id=item_id, cart__user=request.user)
+    cart_item.delete()
+    return redirect('cart_detail')
+
+@login_required
+@csrf_exempt
+def update_cart_item(request, item_id):
+    cart_item = get_object_or_404(CartItem, id=item_id, cart__user=request.user)
+    if request.method == 'POST':
+        quantity = int(request.POST.get('quantity', 1))
+        if quantity > 0:
+            cart_item.quantity = quantity
+            cart_item.save()
+        else:
+            cart_item.delete()
+    return redirect('cart_detail')
+
+@csrf_exempt
+def custom_logout(request):
+    logout(request)
+    return redirect('home')
+
+@method_decorator(csrf_exempt, name='dispatch')
+class CustomLoginView(LoginView):
+    pass
